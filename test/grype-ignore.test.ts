@@ -17,7 +17,8 @@ describe('.grype.yaml', () => {
     const m = /^# expires: (\d{4}-\d{2}-\d{2})$/m.exec(text);
     expect(m).not.toBeNull();
     const expires = Date.parse(`${m?.[1]}T00:00:00Z`);
-    expect(expires - Date.parse('2026-10-10T00:00:00Z')).toBeLessThanOrEqual(60 * 86_400_000);
+    // The owner's latest decision (#260, 2026-12-01: the gosu rules renewed); a renewal moves this date with it.
+    expect(expires - Date.parse('2026-12-01T00:00:00Z')).toBeLessThanOrEqual(60 * 86_400_000);
     expect(Date.now(), 'the Grype ignore rules expired: bump the binaries or ask the owner (R-095)').toBeLessThan(
       expires,
     );

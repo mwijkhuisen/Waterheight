@@ -4,15 +4,18 @@
 # finding, or the same one in another version, still fails the gate. A rule with a location matches that path only.
 # What is accepted today:
 # - postgres 18.7-trixie: the stdlib go1.24.6 findings of its gosu 1.20 (1.19 in 18.6), which never runs, since db and
-#   the restore drill start as 999:999 (owner 2026-10-16, #167).
+#   the restore drill start as 999:999 (owner 2026-10-16, #167). Each rule names /usr/local/bin/gosu (#260), so
+#   go1.24.6 in any other binary still fails the gate. gosu will not rebuild for these: its SECURITY.md rebuilds only
+#   for Go fixes in code gosu runs, and the official 18/trixie Dockerfile pins gosu 1.20.
 # History: #131 built restic, dbmate and go-pmtiles from their release modules with GO_FIXES; #252 did the same for
 # Caddy and moved cloudflared to 2026.10.6, which retired every other rule. #284 (2026-11-26) retired the cloudflared
 # x/net rule (2026.11.2 requires v0.62.0) and the two zlib1g rules (postgres 18.7-trixie carries +deb13u1).
 # R-095 keeps the full record.
 #
-# expires: 2026-12-09
-# test/grype-ignore.test.ts fails from that date: bump the binaries (or ask the owner again), then delete the rules
-# that no longer match. Never add a rule without an owner decision (CLAUDE.md, dependency policy).
+# expires: 2027-01-30
+# Renewed by the owner on 2026-12-01 (#260); test/grype-ignore.test.ts fails from that date and allows at most 60 days
+# after the latest decision: bump the binaries (or ask the owner again), then delete the rules that no longer match.
+# Never add a rule without an owner decision (CLAUDE.md, dependency policy).
 ignore:
   # stdlib go1.24.6 (go-module) in postgres: gosu 1.20 (postgres:18.7-trixie), never run: db starts as 999 (#167)
   - vulnerability: GO-2025-4006
@@ -20,173 +23,208 @@ ignore:
       name: stdlib
       version: go1.24.6
       type: go-module
+      location: /usr/local/bin/gosu
   - vulnerability: GO-2025-4007
     package:
       name: stdlib
       version: go1.24.6
       type: go-module
+      location: /usr/local/bin/gosu
   - vulnerability: GO-2025-4009
     package:
       name: stdlib
       version: go1.24.6
       type: go-module
+      location: /usr/local/bin/gosu
   - vulnerability: GO-2025-4013
     package:
       name: stdlib
       version: go1.24.6
       type: go-module
+      location: /usr/local/bin/gosu
   - vulnerability: GO-2025-4155
     package:
       name: stdlib
       version: go1.24.6
       type: go-module
+      location: /usr/local/bin/gosu
   - vulnerability: GO-2026-4337
     package:
       name: stdlib
       version: go1.24.6
       type: go-module
+      location: /usr/local/bin/gosu
   - vulnerability: GO-2026-4341
     package:
       name: stdlib
       version: go1.24.6
       type: go-module
+      location: /usr/local/bin/gosu
   - vulnerability: GO-2026-4601
     package:
       name: stdlib
       version: go1.24.6
       type: go-module
+      location: /usr/local/bin/gosu
   - vulnerability: GO-2026-4870
     package:
       name: stdlib
       version: go1.24.6
       type: go-module
+      location: /usr/local/bin/gosu
   - vulnerability: GO-2026-4918
     package:
       name: stdlib
       version: go1.24.6
       type: go-module
+      location: /usr/local/bin/gosu
   - vulnerability: GO-2026-4946
     package:
       name: stdlib
       version: go1.24.6
       type: go-module
+      location: /usr/local/bin/gosu
   - vulnerability: GO-2026-4947
     package:
       name: stdlib
       version: go1.24.6
       type: go-module
+      location: /usr/local/bin/gosu
   - vulnerability: GO-2026-4970
     package:
       name: stdlib
       version: go1.24.6
       type: go-module
+      location: /usr/local/bin/gosu
   - vulnerability: GO-2026-4971
     package:
       name: stdlib
       version: go1.24.6
       type: go-module
+      location: /usr/local/bin/gosu
   - vulnerability: GO-2026-4977
     package:
       name: stdlib
       version: go1.24.6
       type: go-module
+      location: /usr/local/bin/gosu
   - vulnerability: GO-2026-4981
     package:
       name: stdlib
       version: go1.24.6
       type: go-module
+      location: /usr/local/bin/gosu
   - vulnerability: GO-2026-4986
     package:
       name: stdlib
       version: go1.24.6
       type: go-module
+      location: /usr/local/bin/gosu
   - vulnerability: GO-2026-5026
     package:
       name: stdlib
       version: go1.24.6
       type: go-module
+      location: /usr/local/bin/gosu
   - vulnerability: GO-2026-5037
     package:
       name: stdlib
       version: go1.24.6
       type: go-module
+      location: /usr/local/bin/gosu
   - vulnerability: GO-2026-5038
     package:
       name: stdlib
       version: go1.24.6
       type: go-module
+      location: /usr/local/bin/gosu
   - vulnerability: GO-2026-5972
     package:
       name: stdlib
       version: go1.24.6
       type: go-module
+      location: /usr/local/bin/gosu
   - vulnerability: GO-2026-6088
     package:
       name: stdlib
       version: go1.24.6
       type: go-module
+      location: /usr/local/bin/gosu
   - vulnerability: GO-2026-6089
     package:
       name: stdlib
       version: go1.24.6
       type: go-module
+      location: /usr/local/bin/gosu
   - vulnerability: GO-2026-6090
     package:
       name: stdlib
       version: go1.24.6
       type: go-module
+      location: /usr/local/bin/gosu
   - vulnerability: GO-2026-6603
     package:
       name: stdlib
       version: go1.24.6
       type: go-module
+      location: /usr/local/bin/gosu
   - vulnerability: GO-2026-6604
     package:
       name: stdlib
       version: go1.24.6
       type: go-module
+      location: /usr/local/bin/gosu
   - vulnerability: GO-2026-6605
     package:
       name: stdlib
       version: go1.24.6
       type: go-module
+      location: /usr/local/bin/gosu
   - vulnerability: GO-2026-6607
     package:
       name: stdlib
       version: go1.24.6
       type: go-module
+      location: /usr/local/bin/gosu
   - vulnerability: GO-2026-6608
     package:
       name: stdlib
       version: go1.24.6
       type: go-module
+      location: /usr/local/bin/gosu
   - vulnerability: GO-2026-6609
     package:
       name: stdlib
       version: go1.24.6
       type: go-module
+      location: /usr/local/bin/gosu
   - vulnerability: GO-2026-6610
     package:
       name: stdlib
       version: go1.24.6
       type: go-module
+      location: /usr/local/bin/gosu
   - vulnerability: GO-2026-6611
     package:
       name: stdlib
       version: go1.24.6
       type: go-module
+      location: /usr/local/bin/gosu
   - vulnerability: GO-2026-6612
     package:
       name: stdlib
       version: go1.24.6
       type: go-module
+      location: /usr/local/bin/gosu
   - vulnerability: GO-2026-6613
     package:
       name: stdlib
       version: go1.24.6
       type: go-module
+      location: /usr/local/bin/gosu
   - vulnerability: GO-2026-6617
     package:
       name: stdlib
       version: go1.24.6
       type: go-module
+      location: /usr/local/bin/gosu
