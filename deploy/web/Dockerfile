@@ -71,9 +71,10 @@ COPY --from=go /gobin/caddy /usr/bin/caddy
 # #252 pinned musl and musl-utils 1.2.5-r24 (CVE-2026-107891) like zlib; the pin went with Caddy 2.11.9, whose
 # Alpine 3.24.4 base carries musl 1.2.6-r3 (built 2026-10-21 with r24, the newest in v3.24/main).
 # The 2.11.9 base carries libcrypto3 and libssl3 3.5.9-r0 (CVE-2026-107496, -88823, -95691, -95692, High): both take
-# 3.5.9-r1 (built 2026-11-18T23:31Z), pinned like zlib.
+# 3.5.9-r2, pinned like zlib: r1 (built 2026-11-18T23:31Z) fixed those; r2 (built 2026-12-01T06:11Z, also fixes
+# CVE-2026-107493 and CVE-2026-124709) replaced it that day and is pinned at hours old on the owner's release-age override.
 ARG ZLIB_VERSION=1.4-r0
-ARG OPENSSL_VERSION=3.5.9-r1
+ARG OPENSSL_VERSION=3.5.9-r2
 RUN apk add --no-cache "zlib=${ZLIB_VERSION}" "libcrypto3=${OPENSSL_VERSION}" "libssl3=${OPENSSL_VERSION}" \
   && apk del curl \
   && mkdir -p /data/access /config \
