@@ -220,8 +220,8 @@ Exact pins only. `scripts/check-bom.ts` fails CI when a direct dependency, the l
 | @inlang/plugin-message-format | npm | 4.6.0 | installed | – | MIT | loaded from node_modules so Paraglide never fetches plugin code from a CDN |
 | actions/checkout | action | 7.0.1 | installed | 3d3c42e5aac5ba805825da76410c181273ba90b1 | MIT | |
 | actions/setup-node | action | 7.1.0 | installed | 949feb2413d6458794dcd2491c4babbbce0c15c1 | MIT | `package-manager-cache: false` |
-| step-security/harden-runner | action | 2.22.4 | installed | 1d88384fd173af6ecb012dfd0264a306b711241a | Apache-2.0 | audit mode |
-| github/codeql-action | action | 4.39.3 | installed | 33d7b85da1a04171e211befe2c739303b9a4c066 | MIT | public repository (D7) |
+| step-security/harden-runner | action | 2.23.0 | installed | aebdcf6156ab6691adf63218240e476564a1ed4c | Apache-2.0 | audit mode |
+| github/codeql-action | action | 4.39.5 | installed | 915412ff23e8b7659517e607487dbeae018f2934 | MIT | public repository (D7) |
 | postgres | image | 18.7-trixie | installed | postgres:18.7-trixie@sha256:c699303802144847d238196173655dbbecf7a96aeca1565f2b02eb671a1f0b6b | PostgreSQL | CI service; P2 compose `db`; #167: scanned by Grype by this pin; Dependabot images round 2026-11-24 (#284): PostgreSQL 18.7-1.pgdg13+5 (index digest `c6993038…`, built 2026-11-24), the first postgres image with trixie-security's `zlib1g` +deb13u1, `libc6` 2.41-12+deb13u5 and the krb5 libraries 1.21.3-5+deb13u2; gosu 1.20, still go1.24.6 |
 | pebble | image | 2.10.1 | installed | ghcr.io/letsencrypt/pebble:2.10.1@sha256:ddf230642b1a584f519f32e347de1b05a6e4c1f6c35c1863b33effeab5f78199 | MPL-2.0 | CI only: the ACME server of the deploy end-to-end test |
 | pebble-challtestsrv | image | 2.10.1 | installed | ghcr.io/letsencrypt/pebble-challtestsrv:2.10.1@sha256:12ce21884def456bcf9786542113949e1f19dc7738d2c70e156c2d0c38a1405b | MPL-2.0 | CI only: DNS for Pebble |
@@ -278,7 +278,7 @@ Exact pins only. `scripts/check-bom.ts` fails CI when a direct dependency, the l
 | docker/login-action | action | 4.8.0 | installed | 8aa5831fb8d48d8f76594c7ddde61ae58019f550 | Apache-2.0 | P1b |
 | docker/setup-buildx-action | action | 4.4.1 | installed | f87e5991a6d7451dcb8d9637bfbc97413f497069 | Apache-2.0 | P1b |
 | docker/metadata-action | action | 6.2.0 | planned | – | Apache-2.0 | not needed in P1b (images are addressed by digest) |
-| sigstore/cosign-installer | action | 4.1.3 | installed | 756fe2d284c7292c4e9b62c8a28f1e5629c59532 | Apache-2.0 | release.yml, with `cosign-release: v3.1.3` |
+| sigstore/cosign-installer | action | 4.1.4 | installed | 881c63bd87e38389154debd8331404ce7ca8a3ab | Apache-2.0 | release.yml and geo.yml, with `cosign-release: v3.1.3` |
 | actions/attest-build-provenance | action | 4.2.2 | installed | 4d101475d8b20a2381f78447822ac1eab6504dd8 | MIT | release.yml |
 | actions/upload-artifact | action | 7.0.2 | installed | cf430e030ddbb5b0abf93d22962f4752f3646cd9 | MIT | geo.yml |
 | actions/download-artifact | action | 8.0.2 | installed | 9000827ccba6bdab643e8b6fd33ac0654aef8333 | MIT | geo.yml |
