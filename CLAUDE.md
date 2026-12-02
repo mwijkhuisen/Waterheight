@@ -277,7 +277,7 @@ Exact pins only. `scripts/check-bom.ts` fails CI when a direct dependency, the l
 | docker/login-action | action | 4.8.0 | installed | 8aa5831fb8d48d8f76594c7ddde61ae58019f550 | Apache-2.0 | P1b |
 | docker/setup-buildx-action | action | 4.4.1 | installed | f87e5991a6d7451dcb8d9637bfbc97413f497069 | Apache-2.0 | P1b |
 | docker/metadata-action | action | 6.2.0 | planned | – | Apache-2.0 | not needed in P1b (images are addressed by digest) |
-| sigstore/cosign-installer | action | 4.1.4 | installed | 881c63bd87e38389154debd8331404ce7ca8a3ab | Apache-2.0 | release.yml, with `cosign-release: v3.1.3` |
+| sigstore/cosign-installer | action | 4.1.4 | installed | 881c63bd87e38389154debd8331404ce7ca8a3ab | Apache-2.0 | release.yml and geo.yml, with `cosign-release: v3.1.3` |
 | actions/attest-build-provenance | action | 4.2.2 | installed | 4d101475d8b20a2381f78447822ac1eab6504dd8 | MIT | release.yml |
 | actions/upload-artifact | action | 7.0.2 | installed | cf430e030ddbb5b0abf93d22962f4752f3646cd9 | MIT | geo.yml |
 | actions/download-artifact | action | 8.0.2 | installed | 9000827ccba6bdab643e8b6fd33ac0654aef8333 | MIT | geo.yml |
