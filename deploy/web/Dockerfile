@@ -75,9 +75,13 @@ COPY --from=go /gobin/caddy /usr/bin/caddy
 # CVE-2026-107493 and CVE-2026-124709) replaced it that day; 3.5.10-r0 (built 2026-12-01T15:27Z, also fixes
 # CVE-2026-84785, -84786, -107494, -120666 and -121482) replaced r2 the same day and is pinned on the owner's
 # release-age override (2026-12-02).
+# The base's busybox, busybox-binsh and ssl_client 1.37.0-r31 fail Grype on CVE-2026-140044 (High): all three take
+# 1.37.0-r32 (built 2026-12-01T09:54Z), pinned like zlib on the same override.
 ARG ZLIB_VERSION=1.4-r0
 ARG OPENSSL_VERSION=3.5.10-r0
+ARG BUSYBOX_VERSION=1.37.0-r32
 RUN apk add --no-cache "zlib=${ZLIB_VERSION}" "libcrypto3=${OPENSSL_VERSION}" "libssl3=${OPENSSL_VERSION}" \
+    "busybox=${BUSYBOX_VERSION}" "busybox-binsh=${BUSYBOX_VERSION}" "ssl_client=${BUSYBOX_VERSION}" \
   && apk del curl \
   && mkdir -p /data/access /config \
   && chown -R 65533:65533 /data /config
