@@ -56,8 +56,8 @@ describe('check-bom', () => {
 
   it('fails on a wrong pin in a package.json', () => {
     const dir = scratch();
-    edit(dir, 'apps/server/package.json', '"hono": "4.13.19"', '"hono": "4.13.20"');
-    expect(checkBom(dir).join('\n')).toMatch(/hono@4\.13\.20: the bill of materials says 4\.13\.19/);
+    edit(dir, 'apps/server/package.json', '"hono": "4.13.21"', '"hono": "4.13.22"');
+    expect(checkBom(dir).join('\n')).toMatch(/hono@4\.13\.22: the bill of materials says 4\.13\.21/);
   });
 
   it('fails on a version range', () => {
@@ -68,8 +68,8 @@ describe('check-bom', () => {
 
   it('fails when the bill of materials drifts from the pins', () => {
     const dir = scratch();
-    edit(dir, 'CLAUDE.md', '| vitest | npm | 5.1.0 |', '| vitest | npm | 5.1.1 |');
-    expect(checkBom(dir).join('\n')).toMatch(/vitest@5\.1\.0: the bill of materials says 5\.1\.1/);
+    edit(dir, 'CLAUDE.md', '| vitest | npm | 5.1.1 |', '| vitest | npm | 5.1.2 |');
+    expect(checkBom(dir).join('\n')).toMatch(/vitest@5\.1\.1: the bill of materials says 5\.1\.2/);
   });
 
   it('fails when a dependency has no row', () => {
@@ -80,8 +80,8 @@ describe('check-bom', () => {
 
   it('fails when the lockfile does not match', () => {
     const dir = scratch();
-    edit(dir, 'pnpm-lock.yaml', /(\n {6}hono:\n {8}specifier: )4\.13\.19/, '$14.13.10');
-    expect(checkBom(dir).join('\n')).toMatch(/hono@4\.13\.19: pnpm-lock\.yaml has 4\.13\.10/);
+    edit(dir, 'pnpm-lock.yaml', /(\n {6}hono:\n {8}specifier: )4\.13\.21/, '$14.13.10');
+    expect(checkBom(dir).join('\n')).toMatch(/hono@4\.13\.21: pnpm-lock\.yaml has 4\.13\.10/);
   });
 
   it('fails on TypeScript 7', () => {
@@ -199,10 +199,10 @@ describe('supply-chain rules (risk R-008)', () => {
     edit(
       dir,
       'pnpm-lock.yaml',
-      /(\n {2}hono@4\.13\.19:\n {4}resolution: )\{integrity: [^}]+\}/,
-      '$1{tarball: https://example.com/hono-4.13.19.tgz}',
+      /(\n {2}hono@4\.13\.21:\n {4}resolution: )\{integrity: [^}]+\}/,
+      '$1{tarball: https://example.com/hono-4.13.21.tgz}',
     );
-    expect(checkSupplyChain(dir).join('\n')).toMatch(/hono@4\.13\.19: resolves by tarball, not by registry integrity/);
+    expect(checkSupplyChain(dir).join('\n')).toMatch(/hono@4\.13\.21: resolves by tarball, not by registry integrity/);
   });
 
   it.each([
