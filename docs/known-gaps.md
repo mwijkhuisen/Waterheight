@@ -4,6 +4,12 @@ This document lists, in one place, what each PR says is not done, not verified o
 
 Status is one of: **open**, **closed in #N**, or **accepted**, meaning a residual we keep on purpose, with the reason.
 
+## #293, the watchdog's memory (2026-12-04)
+
+| ID | Area | Gap | What closes it / who | Status |
+|---|---|---|---|---|
+| KG-513 | ops | **The memory limits are sized for a host with swap.** Docker's default lets a container swap as much again as its `mem_limit`. Production has a swap partition (owner, 2026-12-04), and so do most CI runners. On a runner without one (ubuntu-24.04 20261129.29.1 had both kinds), `publish-owner` was restarted 10 times in a drill, with no log line (PR #296, drill job 145008543680). Even with swap it read 212 of its 256 MiB in a `deploy` job. Only the watchdog is proved without swap (`memswap_limit` in `compose.ci.yaml`, #293). `run.sh` gives a runner without swap a 3G swapfile, and `bootstrap.sh` does not check for swap. | A host rebuilt without swap (A19) needs it added, or a measured no-swap round of every limit (ADR-0019 §2); owner. | accepted |
+
 ## #270 part A, the stats stack (2026-11-14)
 
 | ID | Area | Gap | What closes it / who | Status |
