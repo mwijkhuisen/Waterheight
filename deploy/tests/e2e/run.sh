@@ -142,6 +142,9 @@ on_exit() {
   if ((rc != 0)); then
     echo "::group::diagnostics"
     docker compose -p rws ps -a 2>/dev/null || true
+    # #293: a container the kernel killed for memory shows here, not in its log.
+    docker ps -aq --filter label=com.docker.compose.project=rws | xargs -r docker inspect -f \
+      '{{index .Config.Labels "com.docker.compose.service"}} oomkilled={{.State.OOMKilled}} restarts={{.RestartCount}} exit={{.State.ExitCode}}' 2>&1 || true
     for s in caddy capture watchdog db load api api-owner publish publish-owner caddy-owner pebble minio fake-upstream; do docker logs --tail 60 "rws-$s-1" 2>&1 | sed "s/^/$s| /" || true; done
     find /srv/rws/tiles -maxdepth 2 -printf '%M %u:%g %s %p\n' 2>&1 | head -n 20 || true
     systemctl status --no-pager rws-status-copy.path rws-status-copy.service 2>&1 | tail -n 20 || true
@@ -168,6 +171,8 @@ printf 'Types: deb\nURIs: https://download.docker.com/linux/ubuntu\nSuites: nobl
 # The runner's own Docker leaves its daemon.json and netfilter rules behind (a VPS starts
 # clean): show them, then start from an empty ruleset, as a fresh Debian host does.
 echo "runner daemon.json: $(cat /etc/docker/daemon.json 2>/dev/null || echo none)"
+# #293: the runner's swap (the watchdog was OOM-killed at its 64m only on runners without swap).
+echo "runner swap: $(swapon --show=NAME,SIZE --noheadings 2>/dev/null | tr '\n' ' ')$(free -m | awk '/^Swap:/ { print "total " $2 " MiB" }')"
 echo "iptables: $(readlink -f "$(command -v iptables)"); legacy FORWARD: $(iptables-legacy -S FORWARD 2>/dev/null | head -n 3 | tr '\n' ' ')"
 systemctl stop docker.service docker.socket 2>/dev/null || true
 for t in filter nat mangle raw; do
