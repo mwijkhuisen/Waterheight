@@ -27,13 +27,19 @@ Issue #27 asks for the flood path to hold when the river is high: static files a
 
 ### 2. CPU and memory (kept)
 
-The `cpus` caps are unchanged: caddy 1.0 and api 1.0 (2.0 of the 4 vCPU), capture 2.0, db 2.0, load 1.0, publish 1.0, the owner services 0.5 each. The caps are maxima, not reservations: api and caddy together can never take more than half the host, so capture, load and db always keep two cores. `cpu_shares` were planned "if k6 shows a need"; it did not, so none are set. Memory limits are unchanged but for caddy (256m to 640m in #132, §5) and sum to 6,592 MiB (about 6.4 GiB) of the 8 GB host for the long-running services (`compose.yaml` and `compose.owner.yaml`), plus one 512 MB job at a time (7,104 MiB, about 6.9 GiB, at most).
+The `cpus` caps are unchanged: caddy 1.0 and api 1.0 (2.0 of the 4 vCPU), capture 2.0, db 2.0, load 1.0, publish 1.0, the owner services 0.5 each. The caps are maxima, not reservations: api and caddy together can never take more than half the host, so capture, load and db always keep two cores. `cpu_shares` were planned "if k6 shows a need"; it did not, so none are set. Memory limits are unchanged but for caddy (256m to 640m in #132, §5) and the watchdog (64m to 128m in #293, below), and sum to 6,656 MiB (6.5 GiB) of the 8 GB host for the long-running services (`compose.yaml` and `compose.owner.yaml`), plus one 512 MB job at a time (7,168 MiB, 7.0 GiB, at most).
 
 **Evidence.**
 - *Normal* (15 min, 6 × 50 r/s static + 6 × 5 r/s API): static p95 1.4 ms, API p95 5.9 ms, 0 failures, 0 dropped, 0 × 429; loader lag p95 12.4 s.
 - *Abusive* (A/B/A/B and a header-rotating window, 2 min each; one client at 300 r/s of heavy routes): the others' p95 moved +1.3 ms (static) and −2.6 ms (API) against an allowance of max(10 %, 5 ms) (`compare-p95.mjs`, KG-304); the abuser got at least half 429.
 - *Flood drill* (12 min of visitor sessions during the drill): p95 4.5 ms, 33,970 requests per client, 0 failed, lag p95 11.5 s.
 - *Saturation* (a crowd of 126 addresses, 6 × 126 r/s of cache-missing heavy calls, each address inside its limiter buckets): see §5.
+
+**The watchdog's 128m (#293, owner 2026-12-04).** On CI runners without swap the watchdog was OOM-killed at 64m in a restart loop (exit 137). Its Node imports every role through `main.js` (about 54 MiB resident without swap), and the healthcheck `main.js healthcheck` started a second full-graph Node in the same cgroup (138 MB RSS, 3.7 s at `cpus: 0.25`), every 5 s during `start_period` (Docker's default `start_interval`). Two changes, measured locally (WSL2, Docker cgroup v2, the server image of 54e71f5d, the watchdog's flags, a healthcheck every 5 s for 60 s, no swap):
+- The healthcheck of every Node service is its own entry, `dist/healthcheck.js`, which imports only the heartbeat (46 MB RSS, 0.5 s).
+- The watchdog's limit is 128m. Peak `memory.peak`, page cache included: 108 MiB with the old healthcheck, **68 MiB** with the new one. At 64m with the new healthcheck it was still OOM-killed once in 60 s.
+
+With swap, the old pair passed at 64m. The CI stack now runs the watchdog without swap (`memswap_limit` in `compose.ci.yaml`), whatever the runner has. A lean watchdog entry at 64m (peak 49 MiB) was the alternative not taken: more code, for 64 MiB of an 8 GB host.
 
 ### 3. Brownout (new)
 
