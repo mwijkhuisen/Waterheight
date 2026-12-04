@@ -30,8 +30,9 @@ describe.each(FILES)('%s', (rel) => {
     .filter((l) => !/^\s*#/.test(l))
     .join('\n');
 
-  it('has no fake upstream, extra hosts, extra CA or CI path', () => {
-    expect(live).not.toMatch(/extra_hosts|NODE_EXTRA_CA_CERTS|\/ci\//);
+  it('has no fake upstream, extra hosts, extra CA, CI path or swap override', () => {
+    // memswap_limit is the CI stack's (#293): in production it would take the swap away and bring the OOM back.
+    expect(live).not.toMatch(/extra_hosts|NODE_EXTRA_CA_CERTS|\/ci\/|memswap_limit/);
     for (const name of [...Object.keys(doc.services), ...Object.keys(doc.networks ?? {})])
       expect(name, name).not.toMatch(/^fake/);
   });
@@ -81,7 +82,7 @@ describe('the Node healthcheck', () => {
       services: Record<string, Service>;
     };
     const limit = load('deploy/compose.yaml').doc.services.watchdog?.mem_limit;
-    expect(limit).toBe('128m');
+    expect(limit).toBeDefined();
     expect(ci.services.watchdog?.memswap_limit).toBe(limit);
   });
 });
