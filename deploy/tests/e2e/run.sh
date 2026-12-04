@@ -171,8 +171,17 @@ printf 'Types: deb\nURIs: https://download.docker.com/linux/ubuntu\nSuites: nobl
 # The runner's own Docker leaves its daemon.json and netfilter rules behind (a VPS starts
 # clean): show them, then start from an empty ruleset, as a fresh Debian host does.
 echo "runner daemon.json: $(cat /etc/docker/daemon.json 2>/dev/null || echo none)"
-# #293: the runner's swap (the watchdog was OOM-killed at its 64m only on runners without swap).
+# #293: the runner's swap (the watchdog was OOM-killed at its 64m only on runners without swap). Production has swap
+# and the limits are sized for it (KG-513), so a runner without swap gets a 3G swapfile, as the others have; the
+# watchdog alone runs without swap (compose.ci.yaml).
 echo "runner swap: $(swapon --show=NAME,SIZE --noheadings 2>/dev/null | tr '\n' ' ')$(free -m | awk '/^Swap:/ { print "total " $2 " MiB" }')"
+if [[ -z $(swapon --show --noheadings 2>/dev/null) ]]; then
+  swapfile=/mnt/rws-swapfile
+  mountpoint -q /mnt || swapfile=/rws-swapfile
+  { fallocate -l 3G "$swapfile" && chmod 0600 "$swapfile" && mkswap "$swapfile" >/dev/null && swapon "$swapfile"; } ||
+    fail "could not add a swapfile on a runner without swap"
+  echo "runner swap added: $(swapon --show=NAME,SIZE --noheadings | tr '\n' ' ')"
+fi
 echo "iptables: $(readlink -f "$(command -v iptables)"); legacy FORWARD: $(iptables-legacy -S FORWARD 2>/dev/null | head -n 3 | tr '\n' ' ')"
 systemctl stop docker.service docker.socket 2>/dev/null || true
 for t in filter nat mangle raw; do

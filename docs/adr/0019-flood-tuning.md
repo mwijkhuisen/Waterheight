@@ -39,7 +39,7 @@ The `cpus` caps are unchanged: caddy 1.0 and api 1.0 (2.0 of the 4 vCPU), captur
 - The healthcheck of every Node service is its own entry, `dist/healthcheck.js`, which imports only the heartbeat (46 MB RSS, 0.5 s).
 - The watchdog's limit is 128m. Peak `memory.peak`, page cache included: 108 MiB with the old healthcheck, **68 MiB** with the new one. At 64m with the new healthcheck it was still OOM-killed once in 60 s.
 
-With swap, the old pair passed at 64m. The CI stack now runs the watchdog without swap (`memswap_limit` in `compose.ci.yaml`), whatever the runner has. A lean watchdog entry at 64m (peak 49 MiB) was the alternative not taken: more code, for 64 MiB of an 8 GB host.
+With swap, the old pair passed at 64m. The CI stack now runs the watchdog without swap (`memswap_limit` in `compose.ci.yaml`), whatever the runner has. Every other limit assumes swap, as production has it: `run.sh` gives a runner without swap a 3G swapfile (KG-513; `publish-owner` was restarted 10 times in a drill on one). A lean watchdog entry at 64m (peak 49 MiB) was the alternative not taken: more code, for 64 MiB of an 8 GB host.
 
 ### 3. Brownout (new)
 
