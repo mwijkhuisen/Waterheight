@@ -31,8 +31,9 @@ x-hardening: &hardening
   restart: unless-stopped
 
 x-node-healthcheck: &node-healthcheck
-  # The contract heartbeat: exit 0 iff /tmp/rws-heartbeat is < 120 s old. No shell in distroless.
-  test: ["CMD", "/nodejs/bin/node", "/app/apps/server/dist/main.js", "healthcheck"]
+  # The contract heartbeat: exit 0 iff /tmp/rws-heartbeat is < 120 s old. No shell in distroless. Its own entry, not
+  # main.js (#293): main.js loads every role, and Docker runs this every 5 s during start_period.
+  test: ["CMD", "/nodejs/bin/node", "/app/apps/server/dist/healthcheck.js"]
   interval: 30s
   timeout: 10s
   retries: 3
@@ -142,7 +143,8 @@ services:
       RWS_CONTACT_EMAIL: ${RWS_CONTACT_EMAIL:?}
     secrets: [hc_ping_key]
     networks: [egress]
-    mem_limit: 64m
+    # #293 (ADR-0019 §2): its Node holds every role's modules, about 54 MiB without swap; 64m was OOM-killed there.
+    mem_limit: 128m
     cpus: 0.25
     pids_limit: 32
     healthcheck: *node-healthcheck

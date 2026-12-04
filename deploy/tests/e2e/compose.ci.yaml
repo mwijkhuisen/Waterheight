@@ -23,9 +23,9 @@ services:
       NODE_EXTRA_CA_CERTS: /ci/pki/pebble-root.pem
     volumes:
       - /ci/pki:/ci/pki:ro
-    # #293: no swap, whatever the runner has (equal to compose.yaml's mem_limit). The watchdog was OOM-killed at its
-    # limit only on runners without swap; this tests that case on every run.
-    memswap_limit: 64m
+    # #293: no swap, whatever the runner has (equal to compose.yaml's mem_limit; test/compose-prod.test.ts). The watchdog
+    # was OOM-killed at its limit only on runners without swap; this tests that case on every run.
+    memswap_limit: 128m
 
   backup:
     networks: [backup, ci-minio]

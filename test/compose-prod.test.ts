@@ -48,6 +48,44 @@ describe.each(FILES)('%s', (rel) => {
   });
 });
 
+// #293: the healthcheck runs inside each service's cgroup, every 5 s during start_period. Through main.js it loaded
+// every role (138 MB RSS) and got the watchdog OOM-killed on hosts without swap; the CI stack runs it without swap.
+describe('the Node healthcheck', () => {
+  const ENTRY = ['CMD', '/nodejs/bin/node', '/app/apps/server/dist/healthcheck.js'];
+  const imports = (rel: string) =>
+    [...readFileSync(join(repoRoot, rel), 'utf8').matchAll(/(?:from|import)\s*\(?\s*'([^']+)'/g)].map((m) => m[1]);
+
+  it('is the light entry for every Node service', () => {
+    const checked: string[] = [];
+    for (const rel of ['deploy/compose.yaml', 'deploy/compose.owner.yaml'])
+      for (const [name, s] of Object.entries(load(rel).doc.services)) {
+        const test = (s.healthcheck as { test?: string[] } | undefined)?.test;
+        if (!test?.includes('/nodejs/bin/node')) continue;
+        expect(test, `${rel} ${name}`).toEqual(ENTRY);
+        checked.push(name);
+      }
+    expect(checked.sort()).toEqual(['api', 'api-owner', 'capture', 'load', 'publish', 'publish-owner', 'watchdog']);
+  });
+
+  it('imports only the heartbeat, which imports only node: builtins', () => {
+    expect(imports('apps/server/src/healthcheck.ts')).toEqual(['./heartbeat.ts']);
+    const own = imports('apps/server/src/heartbeat.ts');
+    expect(own.length).toBeGreaterThan(0);
+    for (const m of own) expect(m).toMatch(/^node:/);
+  });
+
+  it('the CI stack runs the watchdog without swap at its production limit', () => {
+    const ci = parse(readFileSync(join(repoRoot, 'deploy/tests/e2e/compose.ci.yaml'), 'utf8'), {
+      logLevel: 'silent',
+    }) as {
+      services: Record<string, Service>;
+    };
+    const limit = load('deploy/compose.yaml').doc.services.watchdog?.mem_limit;
+    expect(limit).toBe('128m');
+    expect(ci.services.watchdog?.memswap_limit).toBe(limit);
+  });
+});
+
 describe('the ingestion priority budget', () => {
   it('gives the api and caddy at most 2.0 of the 4 vCPU', () => {
     const { doc } = load('deploy/compose.yaml');

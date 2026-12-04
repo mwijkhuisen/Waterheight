@@ -96,7 +96,7 @@ services:
     cpus: 0.5
     pids_limit: 64
     healthcheck:
-      test: ["CMD", "/nodejs/bin/node", "/app/apps/server/dist/main.js", "healthcheck"]
+      test: ["CMD", "/nodejs/bin/node", "/app/apps/server/dist/healthcheck.js"]
       interval: 30s
       timeout: 10s
       retries: 3
