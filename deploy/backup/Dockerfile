@@ -10,7 +10,7 @@
 # Grype. The Go stage from ARG GO_VERSION to ARG GO_FIXES is the same text as in
 # deploy/server/Dockerfile and deploy/web/Dockerfile, which builds Caddy with it
 # (#252; test/check-bom.test.ts).
-FROM node:26.13.1-trixie-slim@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5 AS restic
+FROM node:26.15.0-trixie-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS restic
 ARG GO_VERSION=1.27.2
 ADD --checksum=sha256:ecbadb99091a3f46e31f5f934b068b1864eafa7995211b39eaddf76996045fe5 \
   https://dl.google.com/go/go${GO_VERSION}.linux-amd64.tar.gz \
